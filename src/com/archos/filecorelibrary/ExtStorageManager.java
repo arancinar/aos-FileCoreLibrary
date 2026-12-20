@@ -45,6 +45,7 @@ public class ExtStorageManager {
 
     private static final int TYPE_PRIVATE = 1;
     private static final Logger log = LoggerFactory.getLogger(ExtStorageManager.class);
+    private static final String VOLUME_LABEL_PREFERENCES = "external_volume_labels";
 
     private static ExtStorageManager mExtStorageManager = new ExtStorageManager();
 
@@ -271,6 +272,11 @@ public class ExtStorageManager {
                                             volumesIdMap.put(volName, (String) getFsUuid.invoke(volInfo));
                                             volumesDescMap.put(volName, volDescr);
                                             volumesLabelMap.put(volName, volLabel);
+                                            if (volLabel != null && !volLabel.isEmpty()) {
+                                                context.getSharedPreferences(VOLUME_LABEL_PREFERENCES,
+                                                        Context.MODE_PRIVATE).edit()
+                                                        .putString(volName, volLabel).apply();
+                                            }
                                             // for now keep the two
                                             volumesHashMap.put(volName, volHash);
                                             volumesHashTreeMap.put(volName, volHash);
@@ -321,7 +327,13 @@ public class ExtStorageManager {
     }
 
     public String getVolumeLabel(String volName) {
-        return volumesLabelMap.get(volName);
+        String label = volumesLabelMap.get(volName);
+        if (label != null && !label.isEmpty()) return label;
+        Context context = ArchosUtils.getGlobalContext();
+        return context != null
+                ? context.getSharedPreferences(VOLUME_LABEL_PREFERENCES, Context.MODE_PRIVATE)
+                        .getString(volName, null)
+                : null;
     }
 
     /**
